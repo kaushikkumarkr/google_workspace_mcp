@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Workspace MCP - Web Client Example</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .config-section {
+            margin-bottom: 20px;
+        }
+
+        .config-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .config-label {
+            font-weight: 600;
+            color: #555;
+            width: 150px;
+        }
+
+        .config-value {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-connected {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-disconnected {
+            background: #ef4444;
+            color: white;
+        }
+
+        .status-pending {
+            background: #f59e0b;
+            color: white;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .tool-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tool-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tool-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .tool-item p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .log {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+        }
+
+        .log-timestamp {
+            color: #858585;
+        }
+
+        .log-info {
+            color: #4fc1ff;
+        }
+
+        .log-success {
+            color: #6bc950;
+        }
+
+        .log-error {
+            color: #f44747;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Google Workspace MCP Server</h1>
+            <p>Web Client Example - Testing Interface</p>
+        </div>
+
+        <div class="card">
+            <h2>Server Configuration</h2>
+            <div class="config-section">
+                <div class="config-item">
+                    <span class="config-label">Server URL:</span>
+                    <input type="text" id="serverUrl" class="config-value" value="http://localhost:8000">
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Status:</span>
+                    <span id="connectionStatus" class="status-badge status-disconnected">Disconnected</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Server Version:</span>
+                    <span id="serverVersion" class="config-value">Unknown</span>
+                </div>
+            </div>
+            <button onclick="checkHealth()">Check Server Health</button>
+            <button onclick="testCORS()">Test CORS</button>
+        </div>
+
+        <div class="card">
+            <h2>MCP Connection Test</h2>
+            <div class="form-group">
+                <label>MCP Endpoint:</label>
+                <input type="text" id="mcpEndpoint" value="http://localhost:8000/mcp/" placeholder="http://localhost:8000/mcp/">
+            </div>
+            <button onclick="testMCPConnection()">Test MCP Endpoint</button>
+            <button onclick="listTools()">List Available Tools</button>
+            <div id="toolsList" class="tool-list"></div>
+        </div>
+
+        <div class="card">
+            <h2>Call MCP Tool</h2>
+            <div class="form-group">
+                <label>Tool Name:</label>
+                <input type="text" id="toolName" placeholder="e.g., search_gmail_messages" value="start_google_auth">
+            </div>
+            <div class="form-group">
+                <label>Tool Parameters (JSON):</label>
+                <textarea id="toolParams" placeholder='{"user_google_email": "user@example.com", "query": "test"}'>{"service_name": "gmail", "user_google_email": "user@example.com"}</textarea>
+            </div>
+            <button onclick="callTool()">Execute Tool</button>
+            <div id="toolResult" class="result-box" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Activity Log</h2>
+            <button onclick="clearLog()">Clear Log</button>
+            <div id="activityLog" class="log">
+                <div class="log-entry">
+                    <span class="log-timestamp">[Ready]</span>
+                    <span class="log-info">Web client loaded. Click "Check Server Health" to begin.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logging utility
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('activityLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-timestamp">[${timestamp}]</span>
+                <span class="log-${type}">${message}</span>
+            `;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            const logDiv = document.getElementById('activityLog');
+            logDiv.innerHTML = `
+                <div class="log-entry">
+                    <span class="log-timestamp">[Cleared]</span>
+                    <span class="log-info">Log cleared.</span>
+                </div>
+            `;
+        }
+
+        // Update connection status
+        function updateStatus(connected, version = 'Unknown') {
+            const statusEl = document.getElementById('connectionStatus');
+            const versionEl = document.getElementById('serverVersion');
+
+            if (connected) {
+                statusEl.className = 'status-badge status-connected';
+                statusEl.textContent = 'Connected';
+            } else {
+                statusEl.className = 'status-badge status-disconnected';
+                statusEl.textContent = 'Disconnected';
+            }
+
+            versionEl.textContent = version;
+        }
+
+        // Check server health
+        async function checkHealth() {
+            const serverUrl = document.getElementById('serverUrl').value;
+            log('Checking server health...', 'info');
+
+            try {
+                const response = await fetch(`${serverUrl}/health`);
+                const data = await response.json();
+
+                log(`✓ Server is healthy! Version: ${data.version}, Transport: ${data.transport}`, 'success');
+                updateStatus(true, data.version);
+            } catch (error) {
+                log(`✗ Health check failed: ${error.message}`, 'error');
+                updateStatus(false);
+            }
+        }
+
+        // Test CORS configuration
+        async function testCORS() {
+            const serverUrl = document.getElementById('serverUrl').value;
+            log('Testing CORS configuration...', 'info');
+
+            try {
+                const response = await fetch(`${serverUrl}/health`, {
+                    method: 'OPTIONS'
+                });
+
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
+                };
+
+                log(`✓ CORS is configured: ${JSON.stringify(corsHeaders, null, 2)}`, 'success');
+            } catch (error) {
+                log(`✗ CORS test failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Test MCP connection
+        async function testMCPConnection() {
+            const mcpEndpoint = document.getElementById('mcpEndpoint').value;
+            log(`Testing MCP endpoint: ${mcpEndpoint}`, 'info');
+
+            try {
+                const response = await fetch(mcpEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        method: 'initialize',
+                        params: {
+                            protocolVersion: '2024-11-05',
+                            capabilities: {},
+                            clientInfo: {
+                                name: 'web-test-client',
+                                version: '1.0.0'
+                            }
+                        },
+                        id: 1
+                    })
+                });
+
+                const data = await response.json();
+                log(`✓ MCP initialized: ${JSON.stringify(data, null, 2)}`, 'success');
+            } catch (error) {
+                log(`✗ MCP connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        // List available tools
+        async function listTools() {
+            const mcpEndpoint = document.getElementById('mcpEndpoint').value;
+            log('Fetching available tools...', 'info');
+
+            try {
+                const response = await fetch(mcpEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        method: 'tools/list',
+                        params: {},
+                        id: 2
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.result && data.result.tools) {
+                    const tools = data.result.tools;
+                    log(`✓ Found ${tools.length} tools`, 'success');
+
+                    const toolsList = document.getElementById('toolsList');
+                    toolsList.innerHTML = tools.map(tool => `
+                        <div class="tool-item">
+                            <h4>${tool.name}</h4>
+                            <p>${tool.description || 'No description'}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    log(`✗ Unexpected response: ${JSON.stringify(data)}`, 'error');
+                }
+            } catch (error) {
+                log(`✗ Failed to list tools: ${error.message}`, 'error');
+            }
+        }
+
+        // Call a specific tool
+        async function callTool() {
+            const mcpEndpoint = document.getElementById('mcpEndpoint').value;
+            const toolName = document.getElementById('toolName').value;
+            const toolParams = document.getElementById('toolParams').value;
+
+            log(`Calling tool: ${toolName}`, 'info');
+
+            try {
+                const params = JSON.parse(toolParams);
+
+                const response = await fetch(mcpEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        method: 'tools/call',
+                        params: {
+                            name: toolName,
+                            arguments: params
+                        },
+                        id: 3
+                    })
+                });
+
+                const data = await response.json();
+
+                const resultBox = document.getElementById('toolResult');
+                resultBox.style.display = 'block';
+                resultBox.textContent = JSON.stringify(data, null, 2);
+
+                if (data.result) {
+                    log(`✓ Tool executed successfully`, 'success');
+                } else if (data.error) {
+                    log(`✗ Tool error: ${data.error.message}`, 'error');
+                }
+            } catch (error) {
+                log(`✗ Failed to call tool: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-check health on load
+        window.addEventListener('load', () => {
+            setTimeout(checkHealth, 500);
+        });
+    </script>
+</body>
+</html>
